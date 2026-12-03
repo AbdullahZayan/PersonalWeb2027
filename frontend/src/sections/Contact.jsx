@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ArrowUpRight, Check, Copy, Phone, Send } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Mail, Phone, Send } from "lucide-react";
 import { gsap, SplitText, useGSAP } from "../lib/gsap";
 import { prefersReducedMotion } from "../lib/utils";
 import { profile } from "../data/content";
@@ -8,6 +8,7 @@ import TiltCard from "../components/TiltCard";
 import { GithubIcon, LinkedinIcon, WhatsappIcon } from "../components/BrandIcons";
 
 const channels = [
+  { label: "Email", value: profile.email, href: `mailto:${profile.email}`, Icon: Mail },
   { label: "Phone", value: profile.phone, href: profile.phoneHref, Icon: Phone },
   { label: "WhatsApp", value: "Message me", href: profile.whatsapp, Icon: WhatsappIcon, external: true },
   { label: "LinkedIn", value: "abdullah-zayan-", href: profile.linkedin, Icon: LinkedinIcon, external: true },
@@ -113,8 +114,8 @@ export default function Contact() {
             </div>
 
             <ul className="grid gap-3 sm:grid-cols-2">
-              {channels.map(({ label, value, href, Icon, external }) => (
-                <li key={label} className="ct-fade">
+              {channels.map(({ label, value, href, Icon, external }, i) => (
+                <li key={label} className={i === 0 ? "ct-fade sm:col-span-2" : "ct-fade"}>
                   <TiltCard
                     as="a"
                     max={6}

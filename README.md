@@ -2,6 +2,8 @@
 
 Personal portfolio told as a scroll story, in seven chapters.
 
+**Live:** https://personal-web2027.vercel.app/
+
 ## Structure
 
 ```

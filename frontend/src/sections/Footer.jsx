@@ -28,9 +28,8 @@ export default function Footer() {
       >
         ABDULLAH ZAYAN
       </p>
-      <div className="container-x flex flex-col gap-2 border-t border-border py-6 font-mono text-xs text-muted-foreground sm:flex-row sm:justify-between">
-        <span>© {new Date().getFullYear()} {profile.name}</span>
-        <span>Built with React, Tailwind, GSAP & Motion</span>
+      <div className="container-x border-t border-border py-6 text-center font-mono text-xs text-muted-foreground">
+        © {new Date().getFullYear()} {profile.name}
       </div>
     </footer>
   );
