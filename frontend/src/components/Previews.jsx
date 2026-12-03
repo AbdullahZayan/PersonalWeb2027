@@ -108,55 +108,111 @@ export function HeartbeatPreview() {
   );
 }
 
-/* ── Contracts: lifecycle stages, the validation bottleneck highlighted ── */
+/* ── Contracts: a contract moves through the lifecycle and stalls at Validate ── */
+const stages = [
+  { l: "Create", v: 38, wave: [38, 46, 34, 38] },
+  { l: "Approve", v: 52, wave: [52, 44, 58, 52] },
+  { l: "Validate", v: 92, hot: true, wave: [92, 98, 88, 92] },
+  { l: "Renew", v: 44, wave: [44, 36, 48, 44] },
+  { l: "Expire", v: 30, wave: [30, 38, 26, 30] },
+];
+
 export function BarsPreview() {
-  const bars = [
-    { l: "Create", v: 38 },
-    { l: "Approve", v: 52 },
-    { l: "Validate", v: 92, hot: true },
-    { l: "Renew", v: 44 },
-    { l: "Expire", v: 30 },
-  ];
   return (
-    <div className="flex h-full items-end justify-between gap-2 px-2 pb-1">
-      {bars.map((b, i) => (
-        <div key={b.l} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
-          {b.hot && <span className="rounded bg-primary px-1.5 py-0.5 font-mono text-[10px] text-primary-foreground">22%</span>}
-          <motion.div
-            className={cn("w-full rounded-t-md", b.hot ? "bg-primary" : "bg-secondary/40")}
-            initial={{ height: 0 }}
-            whileInView={{ height: `${b.v * 0.7}%` }}
-            viewport={{ once: true }}
-            transition={{ duration: 1, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
-          />
-          <span className="font-mono text-[9px] text-muted-foreground">{b.l}</span>
-        </div>
-      ))}
+    <div className="flex h-full flex-col">
+      {/* bars — keep shifting like live data */}
+      <div className="flex flex-1 items-end gap-2 px-2">
+        {stages.map((b, i) => (
+          <div key={b.l} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+            {b.hot && (
+              <span className="flex items-center gap-1 rounded bg-primary px-1.5 py-0.5 font-mono text-[10px] text-primary-foreground">
+                <motion.span
+                  aria-hidden="true"
+                  animate={{ opacity: [1, 0.2, 1] }}
+                  transition={{ duration: 1.2, repeat: Infinity }}
+                >
+                  ⚑
+                </motion.span>
+                22%
+              </span>
+            )}
+            <motion.div
+              className={cn("w-full rounded-t-md", b.hot ? "bg-primary" : "bg-secondary/40")}
+              initial={{ height: "0%" }}
+              animate={{
+                height: b.wave.map((v) => `${v * 0.62}%`),
+                boxShadow: b.hot
+                  ? ["0 0 0px var(--primary)", "0 0 18px var(--primary)", "0 0 0px var(--primary)"]
+                  : undefined,
+              }}
+              transition={{ duration: 3.2, delay: i * 0.15, repeat: Infinity, ease: "easeInOut" }}
+            />
+          </div>
+        ))}
+      </div>
+
+      {/* pipeline track — a contract travels and gets stuck at the bottleneck */}
+      <div className="relative mx-2 mt-1.5 h-px bg-border">
+        <motion.span
+          aria-hidden="true"
+          className="absolute -top-[3px] size-[7px] -translate-x-1/2 rounded-full bg-primary shadow-[0_0_10px_var(--primary)]"
+          animate={{ left: ["0%", "50%", "50%", "100%"], scale: [1, 1, 1.7, 1] }}
+          transition={{ duration: 4.2, times: [0, 0.3, 0.72, 1], repeat: Infinity, ease: "easeInOut" }}
+        />
+      </div>
+
+      <div className="flex gap-2 px-2 pt-1.5">
+        {stages.map((b) => (
+          <span key={b.l} className={cn("flex-1 text-center font-mono text-[9px]", b.hot ? "text-primary" : "text-muted-foreground")}>
+            {b.l}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
 
-/* ── Attrition: donut chart ── */
+/* ── Attrition: a scanning ring over the records, the attrition share fills in a loop ── */
 export function DonutPreview() {
   const r = 34;
   const c = 2 * Math.PI * r;
+  const share = c * (1 - 0.16);
   return (
     <div className="flex h-full items-center justify-center gap-6">
-      <svg viewBox="0 0 100 100" className="size-28 -rotate-90" aria-hidden="true">
-        <circle cx="50" cy="50" r={r} fill="none" stroke="var(--muted)" strokeWidth="12" />
-        <motion.circle
-          cx="50" cy="50" r={r} fill="none" stroke="var(--primary)" strokeWidth="12" strokeLinecap="round"
-          strokeDasharray={c}
-          initial={{ strokeDashoffset: c }}
-          whileInView={{ strokeDashoffset: c * (1 - 0.16) }}
-          viewport={{ once: true }}
-          transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-        />
-      </svg>
+      <div className="relative size-28">
+        {/* outer scanning ring */}
+        <motion.svg
+          viewBox="0 0 100 100"
+          className="absolute inset-0 size-full"
+          aria-hidden="true"
+          animate={{ rotate: 360 }}
+          transition={{ duration: 9, repeat: Infinity, ease: "linear" }}
+        >
+          <circle cx="50" cy="50" r="48" fill="none" stroke="var(--secondary)" strokeOpacity="0.45" strokeWidth="1" strokeDasharray="3 7" />
+          <circle cx="50" cy="2" r="2.2" fill="var(--secondary)" />
+        </motion.svg>
+
+        <svg viewBox="0 0 100 100" className="absolute inset-0 size-full -rotate-90" aria-hidden="true">
+          <circle cx="50" cy="50" r={r} fill="none" stroke="var(--muted)" strokeWidth="12" />
+          <motion.circle
+            cx="50" cy="50" r={r} fill="none" stroke="var(--primary)" strokeWidth="12" strokeLinecap="round"
+            strokeDasharray={c}
+            initial={{ strokeDashoffset: c }}
+            animate={{ strokeDashoffset: [c, share, share, c] }}
+            transition={{ duration: 4.5, times: [0, 0.35, 0.8, 1], repeat: Infinity, ease: [0.22, 1, 0.36, 1] }}
+          />
+        </svg>
+      </div>
       <div className="space-y-1.5 font-mono text-[11px]">
         <p className="text-2xl font-semibold text-foreground">1,470</p>
         <p className="text-muted-foreground">records analysed</p>
-        <p className="flex items-center gap-1.5 text-primary"><span className="size-2 rounded-sm bg-primary" /> left the company</p>
+        <p className="flex items-center gap-1.5 text-primary">
+          <span className="relative flex size-2">
+            <span className="absolute inset-0 rounded-sm bg-primary [animation:pulse-dot_1.6s_ease-out_infinite]" />
+            <span className="relative size-2 rounded-sm bg-primary" />
+          </span>
+          left the company
+        </p>
       </div>
     </div>
   );
